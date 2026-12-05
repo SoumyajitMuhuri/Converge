@@ -6,7 +6,7 @@ import { redirectToOriginalUrl } from "./controllers/link.controller.js";
 import { createRateLimiters } from "./middleware/rateLimit.middleware.js";
 import analyticsRoutes from "./routes/analytics.routes.js"
 
-export default function createApp() {
+export const createApp = () => {
 
     const app = express();
     const { loginLimiter, registerLimiter, createLinkLimiter } = createRateLimiters();
@@ -30,4 +30,4 @@ export default function createApp() {
     app.get("/:code", redirectToOriginalUrl);
 
     return app;
-}
+};
