@@ -4,14 +4,14 @@ import IORedis from "ioredis";
 const isServerless = process.env.VERCEL || process.env.NODE_ENV === "production";
 
 let connection = null;
-let visitQueue = null;
+let internalVisitQueue = null;
 
 if (!isServerless) {
     connection = new IORedis(process.env.REDIS_URI, {
         maxRetriesPerRequest: null,
     });
 
-    visitQueue = new Queue("visit-events", {
+    internalVisitQueue = new Queue("visit-events", {
         connection,
     });
 }
@@ -26,6 +26,6 @@ const mockQueue = {
     }
 };
 
-export const visitQueue = visitQueue || mockQueue;
+export const visitQueue = internalVisitQueue || mockQueue;
 
-export default visitQueue;
+export default internalVisitQueue || mockQueue;
