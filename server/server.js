@@ -1,5 +1,5 @@
 import "dotenv/config"
-import createApp from "./src/app.js";
+import { createApp } from "./src/app.js";
 import { connectDB } from "./src/config/db.js";
 import redisClient from "./src/config/redis.js";
 import redisPublisher from "./src/config/redisPublisher.js";
@@ -32,34 +32,4 @@ const startServer = async () => {
     }
 };
 
-// For local development
-if (process.env.NODE_ENV !== "production") {
-    startServer();
-}
-
-// For Vercel serverless - export the app
-const app = createApp();
-
-// Initialize connections lazily for serverless
-let initialized = false;
-const initializeConnections = async () => {
-    if (!initialized) {
-        try {
-            await connectDB();
-            if (!redisClient.isOpen) await redisClient.connect();
-            if (!redisPublisher.isOpen) await redisPublisher.connect();
-            if (!redisSubscriber.isOpen) await redisSubscriber.connect();
-            initialized = true;
-        } catch (error) {
-            console.error("Failed to initialize connections:", error.message);
-        }
-    }
-};
-
-// Middleware to ensure connections are initialized
-app.use(async (req, res, next) => {
-    await initializeConnections();
-    next();
-});
-
-export default app;
+startServer();
